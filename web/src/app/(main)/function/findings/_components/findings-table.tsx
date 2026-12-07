@@ -534,7 +534,11 @@ export function FindingsTable({
                       )}
 
                       {/* Patch advisor: proposal / generate / apply / verify / rollback in place, without leaving the list. */}
-                      {f.finding_id && <PatchAdvisor findingId={f.finding_id} severity={f.severity} />}
+                      {f.finding_id && (
+                        <div className="max-h-[70vh] overflow-y-auto overscroll-contain rounded-md">
+                          <PatchAdvisor findingId={f.finding_id} severity={f.severity} />
+                        </div>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

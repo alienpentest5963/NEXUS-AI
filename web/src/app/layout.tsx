@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 
 import { Toaster } from "@/components/ui/sonner";
+import { WheelScrollFix } from "@/components/wheel-scroll-fix";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { APP_CONFIG } from "@/config/app-config";
 import { fontVars } from "@/lib/fonts/registry";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <ThemeBootScript />
       </head>
       <body className={`${fontVars} min-h-screen antialiased`}>
+        <WheelScrollFix />
         <TooltipProvider>
           <PreferencesStoreProvider
             themeMode={theme_mode}

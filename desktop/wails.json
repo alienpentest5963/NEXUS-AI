@@ -1,0 +1,13 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "NEXUS ULTIMATE Ai",
+  "outputfilename": "NEXUSAI",
+  "frontend:dir": "frontend",
+  "frontend:install": "npm --prefix ../../web ci",
+  "frontend:build": "node build-frontend.mjs",
+  "frontend:dev:watcher": "npm --prefix ../../web run dev",
+  "frontend:dev:serverUrl": "http://localhost:3000",
+  "author": {
+    "name": "NEXUS ULTIMATE Ai"
+  }
+}

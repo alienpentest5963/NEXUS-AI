@@ -1,0 +1,62 @@
+# NEXUS AI — CI findings gate (template)
+#
+# Copy this file to .github/workflows/nexus-findings-gate.yml in a repository
+# you want to gate, and set two repository secrets:
+#   NEXUS_URL    base URL of your NEXUS server, e.g. https://nexus.example.internal:8787
+#   NEXUS_TOKEN  a NEXUS API bearer token (the same token the web UI uses)
+#
+# The job polls the findings API for findings created since the given task's
+# last run and fails the build when a critical (or optionally high) finding is
+# still open. It never changes anything in NEXUS — it only reads.
+#
+# Patch feature Phase 6 (CI integration). See also the per-finding patch
+# report: GET /api/exploration/findings/{id}/patch-report
+
+name: nexus-findings-gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: "NEXUS task id to gate on"
+        required: true
+      fail_on:
+        description: "Lowest severity that fails the gate (critical|high)"
+        default: "critical"
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch findings for the task
+        env:
+          NEXUS_URL: ${{ secrets.NEXUS_URL }}
+          NEXUS_TOKEN: ${{ secrets.NEXUS_TOKEN }}
+          TASK_ID: ${{ inputs.task_id }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $NEXUS_TOKEN" \
+            "$NEXUS_URL/api/exploration/findings?task_id=$TASK_ID&limit=200" \
+            -o findings.json
+          echo "Findings payload:"
+          head -c 2000 findings.json
+
+      - name: Fail on open critical findings
+        env:
+          FAIL_ON: ${{ inputs.fail_on }}
+        run: |
+          python3 - << 'PYEOF'
+          import json, os, sys
+          data = json.load(open("findings.json"))
+          items = data if isinstance(data, list) else data.get("findings", data.get("items", []))
+          fail_on = os.environ.get("FAIL_ON", "critical")
+          levels = ["critical"] if fail_on == "critical" else ["critical", "high"]
+          bad = [f for f in items
+                 if str(f.get("severity", "")).lower() in levels
+                 and str(f.get("status", "")).lower() not in ("fixed", "resolved", "false_positive", "ignored", "duplicate", "risk_accepted")]
+          for f in bad:
+              print(f"OPEN {f.get('severity')}: {f.get('vulnclass')} (finding {f.get('id')})")
+          if bad:
+              print(f"Gate failed: {len(bad)} open finding(s) at or above {fail_on}")
+              sys.exit(1)
+          print("Gate passed: no open findings at or above", fail_on)
+          PYEOF

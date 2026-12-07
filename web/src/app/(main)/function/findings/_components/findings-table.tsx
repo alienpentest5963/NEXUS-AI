@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { CopyButton } from "@/components/copy-button";
+import { PatchAdvisor } from "../detail/patch-advisor";
 import { Markdown } from "@/components/markdown";
 import { StatusBadge } from "@/components/status-badge";
 import {
@@ -531,6 +532,9 @@ export function FindingsTable({
                           })()}
                         </div>
                       )}
+
+                      {/* Patch advisor: proposal / generate / apply / verify / rollback in place, without leaving the list. */}
+                      {f.finding_id && <PatchAdvisor findingId={f.finding_id} severity={f.severity} />}
                     </div>
                   </TableCell>
                 </TableRow>
